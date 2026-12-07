@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>人类基准 · 认知能力测试</title>
+<style>
+:root{
+  --textColor:#333;
+  --heroBlue:#2B87D1;
+  --orange:#ff9345;
+  --heroRed:#ce2636;
+  --heroGreen:#4BDB6A;
+  --linkColor:#45b1ff;
+  --accentColor:#4d9bf0;
+  --heroButton:#ffd154;
+  --navHover:#f2f2f2;
+}
+*{margin:0;padding:0;font-weight:normal;outline:none;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+.hero,.square,.chimp-sq,.aim-target,.btn,a,button{touch-action:manipulation;}
+body{
+  font-family:Helvetica,Arial,sans-serif;
+  font-size:18px;
+  background:#fff;
+  color:var(--textColor);
+  line-height:1.3;
+  overflow-y:scroll;
+  -webkit-font-smoothing:antialiased;
+}
+@media (min-width:700px){ body{ background:hsl(230,40%,93%); } }
+a{ color:var(--linkColor); }
+h1{ font-size:6vh; }
+@media (min-width:500px){ h1{ font-size:80px; } }
+h2{ font-size:4vh; }
+@media (min-width:500px){ h2{ font-size:24px; } }
+p{ font-size:18px; line-height:1.5; }
+button{ font-family:inherit; font-size:inherit; cursor:pointer; border:none; }
+input{ font-family:inherit; }
+
+/* ---------- nav ---------- */
+.nav{
+  background:#fff;
+  border-bottom:1px solid #e8e8e8;
+  position:relative;
+  z-index:50;
+}
+.nav-inner{
+  max-width:1010px; margin:0 auto; padding:0 20px;
+  display:flex; align-items:center; height:50px; gap:2px;
+  overflow-x:auto; overflow-y:hidden;
+  scrollbar-width:none;
+}
+.nav-inner::-webkit-scrollbar{ display:none; }
+.nav-logo{
+  display:flex; align-items:center; gap:6px;
+  font-weight:bold; font-size:15px; color:#000; text-decoration:none;
+  margin-right:8px; white-space:nowrap; flex-shrink:0;
+}
+.nav-logo svg{ width:20px; height:20px; flex-shrink:0; }
+.nav a.nav-link{
+  color:#000; text-decoration:none; font-size:14px;
+  padding:6px 8px; border-radius:4px; white-space:nowrap; flex-shrink:0;
+}
+.nav a.nav-link:hover{ background:var(--navHover); }
+.nav a.nav-link.active{ color:var(--accentColor); font-weight:bold; }
+.nav-spacer{ flex:1; }
+.nav .new-badge{
+  background:#f53264; color:#fff; font-size:10px; font-weight:bold;
+  padding:2px 5px; border-radius:4px; margin-left:5px; vertical-align:2px;
+}
+
+/* ---------- hero ---------- */
+.hero{
+  background:var(--heroBlue);
+  position:relative; cursor:pointer; color:#fff;
+  overflow:hidden; text-align:center; user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.hero a{ color:#fff; text-decoration:underline; }
+.hero-content{
+  display:flex; flex-direction:column; justify-content:center;
+  margin:0 auto; max-width:1010px;
+  height:calc(100vh - 150px);
+  position:relative; padding:20px;
+}
+@media (min-width:500px){ .hero-content{ padding:20px; height:540px; } }
+.hero h1{ font-size:6vh; }
+@media (min-width:500px){ .hero h1{ font-size:80px; } }
+.hero h2{ font-size:4vh; }
+@media (min-width:500px){ .hero h2{ font-size:24px; } }
+.hero p{ font-size:18px; line-height:1.5; }
+.hero-block + .hero-block{ margin-top:30px; }
+.hero-icon{ width:100px; height:100px; margin:0 auto 10px; display:block; }
+.hero-icon svg{ width:100px; height:100px; }
+.hero-icon svg circle{ stroke:#fff; }
+.hero-icon svg circle:last-child{ fill:#fff; }
+.pulse-faint{ animation:pulseFaint 2.5s ease-in-out infinite; }
+@keyframes pulseFaint{ 0%,100%{opacity:1;} 50%{opacity:.55;} }
+.hero .btn-start{
+  display:inline-block; padding:12px 30px; margin-top:24px;
+  background:var(--heroButton); color:var(--textColor) !important;
+  text-decoration:none !important; border-radius:4px; font-size:18px;
+  transition:transform .15s ease, box-shadow .15s ease;
+}
+.hero .btn-start:hover{ transform:translateY(-2px); box-shadow:0 4px 12px rgba(0,0,0,.2); }
+.hero .btn-start:active{ transform:translateY(0); }
+.hero .fade-in{ animation:fadeIn 1s linear both; }
+.hero .fade-in-delay{ animation:fadeIn 1s linear .3s both; }
+@keyframes fadeIn{ from{opacity:0;} to{opacity:1;} }
+.hero.anim-slide-fade-in > *{ animation:slideFade .4s ease-out both; }
+@keyframes slideFade{ from{opacity:0;transform:translateY(14px);} to{opacity:1;transform:translateY(0);} }
+.hero .progress{ font-size:24px; }
+.hero .progress .tries,.hero .progress .average{ display:inline; font-size:18px; }
+.hero .progress .average{ margin-right:30px; }
+
+/* reaction time phases */
+.view-splash{ background:var(--heroBlue); }
+.view-waiting{ background:var(--heroRed); }
+.view-go{ background:var(--heroGreen); }
+.view-result,.view-scold,.view-score,.view-saving,.view-leaderboard{ background:var(--heroBlue); }
+.view-scold{ animation:flashRed .5s linear; }
+@keyframes flashRed{ 0%{background:var(--heroBlue);} 20%{background:#ff6666;} 100%{background:var(--heroBlue);} }
+.view-result.flash-correct{ animation:flashBlue .5s linear; }
+@keyframes flashBlue{ 0%{background:var(--heroBlue);} 50%{background:#3eb8ff;} 100%{background:var(--heroBlue);} }
+.hilight{ color:#fede0b; }
+
+/* ---------- main container ---------- */
+.container{ margin:0 auto; max-width:1010px; position:relative; padding:10px; }
+@media (min-width:500px){ .container{ padding:20px; } }
+.row{
+  width:100%; margin-bottom:20px;
+}
+.row > *{ margin-bottom:20px; }
+.row > *:last-of-type{ margin-bottom:0; }
+@media (min-width:700px){
+  .row{ display:flex; }
+  .row > *{ margin-right:20px; margin-bottom:0; }
+  .row > *:last-child{ margin-right:0; }
+}
+.card{
+  display:block; flex:1; line-height:1; color:var(--textColor) !important;
+  text-decoration:none !important; background:#fff;
+  padding:20px 0; text-align:center;
+}
+@media (min-width:700px){
+  .card{ box-shadow:0 2px 5px rgba(0,0,0,.1); border-radius:5px; padding:30px; }
+}
+a.card{ transition:transform .2s ease, box-shadow .2s ease; }
+@media (min-width:700px){
+  a.card:hover{ transform:translateY(-4px); box-shadow:0 8px 20px rgba(0,0,0,.14); }
+}
+a.card:hover h3{ color:var(--orange) !important; }
+a.card{ position:relative; }
+.card-icon{ height:100px; padding:20px; margin:0 auto; display:block; }
+.card h3{ font-weight:bold; font-size:24px; margin-bottom:20px; }
+.card p{ margin:20px 0 10px; line-height:1.4; }
+.badge-new{
+  position:absolute; background:rgba(245,50,100); color:#fff;
+  padding:10px; border-radius:10px; right:-5px; top:-5px;
+  font-size:14px; line-height:1;
+}
+.prose{
+  display:block; flex:1; color:var(--textColor);
+  background:#fff; padding:20px 0;
+}
+@media (min-width:700px){
+  .prose{ box-shadow:0 2px 5px rgba(0,0,0,.1); border-radius:5px; padding:30px; }
+}
+.prose h1{ font-size:32px; margin-bottom:20px; }
+.prose h2{ font-size:24px; font-weight:bold; margin:24px 0 10px; }
+.prose h2:first-child{ margin-top:0; }
+.prose p{ margin-bottom:14px; }
+.prose a{ color:var(--linkColor); }
+
+/* ---------- test shared ---------- */
+.test-hero .hero-content{ cursor:default; }
+.stats-line{ font-size:24px; }
+.stats-line .unit{ font-size:18px; }
+.anim-correct{ animation:flashBlue .5s linear; }
+.anim-incorrect{ animation:flashRed .5s linear; }
+
+/* reaction */
+.rt-h1{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; }
+.rt-h1 .big{ font-size:80px; line-height:1; }
+
+/* sequence / visual memory squares */
+.squares{ position:relative; transform:translateZ(0); }
+.sq-row{ display:flex; justify-content:center; }
+.square{
+  cursor:pointer; display:inline-block; vertical-align:top;
+  width:60px; height:60px; margin:5px;
+  background:#000066; opacity:.15;
+  border-radius:10px; border:4px solid rgba(0,0,0,0);
+  background-clip:padding-box !important;
+  backface-visibility:visible;
+  transform:scale(1,1);
+  transition:transform ease-out .3s, opacity ease-out .3s, background ease-out .3s;
+  z-index:1;
+}
+.square.active{ opacity:1; background:#fff; transition:none; }
+.square:active{ opacity:1; background:#fff; }
+.square.error{ background:rgba(0,0,0,.5); animation:shake .3s ease-out; }
+@keyframes shake{ 0%,100%{transform:translateX(0);} 25%{transform:translateX(-4px);} 75%{transform:translateX(4px);} }
+.sequence-board{ display:flex; flex-direction:column; align-items:center; }
+.sequence-board .sq-row{ display:flex; justify-content:center; }
+.sequence-board .square{ width:60px; height:60px; margin:5px; }
+.memory-board{ display:flex; flex-direction:column; align-items:center; }
+.memory-board .sq-row{ display:flex; }
+.memory-board .square{ width:60px; height:60px; }
+/* active = white (memorize / correctly clicked), error = dark (false positive) */
+.square.sq-active{ background:#fff; opacity:1; }
+.square.sq-error{ background:rgba(0,0,0,.5); opacity:1; }
+
+/* number memory */
+.number-test input[type="text"]{
+  background:rgba(0,0,100,.2); border-radius:3px; text-align:center;
+  font-size:48px; width:100%; outline-style:none; box-shadow:none;
+  border-color:transparent; appearance:none; padding:6px 10px; color:#fff;
+}
+.big-number{ font-size:100px; word-wrap:break-word; line-height:1; }
+.big-number.smaller{ font-size:60px; }
+.number-timer-container{ background:rgba(0,0,0,.1); width:100px; margin:8px auto 0; }
+.number-timer-bar{ height:4px; background:#fff; width:100%; }
+.answer-row{ margin:0 0 15px; font-size:40px; }
+.answer-row .label{ font-size:50%; }
+.level-big{ font-size:60px; margin:30px 0; }
+.answer-row .wrong{ color:#000; text-decoration:line-through; }
+
+/* verbal memory */
+.verbal .item{ display:inline-block; font-size:24px; }
+.verbal .lives{ margin-right:30px; }
+.verbal .word{ font-size:300%; }
+.verbal .final-score{ font-size:300%; }
+.verbal .btn-group{ display:flex; gap:16px; justify-content:center; }
+.btn{
+  padding:12px 30px; color:var(--textColor); background:var(--heroButton);
+  border-radius:4px; font-size:18px; display:inline-block;
+  transition:transform .15s ease;
+}
+.btn:hover{ transform:translateY(-2px); }
+.btn.secondary{ background:rgba(255,255,255,.35); color:#fff; }
+.btn.dark{ background:#fff; color:var(--textColor); }
+
+/* aim trainer */
+.aim-board{
+  position:relative; width:100%; height:100%;
+  max-width:970px; margin:0 auto;
+}
+.aim-target{
+  position:absolute; width:100px; height:100px; border-radius:50%;
+  cursor:crosshair; animation:targetPop .2s ease-out;
+  transform:translate(-50%,-50%);
+}
+@keyframes targetPop{
+  0%{ transform:translate(-50%,-50%) scale(.5); }
+  50%{ transform:translate(-50%,-50%) scale(1.05); }
+  100%{ transform:translate(-50%,-50%) scale(1); }
+}
+.aim-dot{ position:absolute; inset:0; border-radius:50%; background:rgba(255,255,255,.5); }
+.aim-ring{ position:absolute; inset:0; border-radius:50%; border:2px solid #fff; }
+.aim-center{ position:absolute; left:50%; top:50%; width:20px; height:20px; background:#fff; border-radius:50%; transform:translate(-50%,-50%); }
+.aim-remaining{ font-size:24px; }
+.aim-remaining .val{ font-size:40px; }
+
+/* chimp */
+.chimp-board{ display:flex; flex-direction:column; align-items:center; }
+.chimp-row{ display:flex; }
+.chimp-sq{
+  width:clamp(26px, calc((100vw - 56px)/8 - 4px), 64px);
+  aspect-ratio:1; height:auto; margin:2px; background:#fff;
+  display:flex; align-items:center; justify-content:center;
+  font-size:clamp(12px, calc((100vw - 56px)/8 * 0.42), 30px);
+  font-weight:bold; color:#000; cursor:pointer;
+  border-radius:2px; user-select:none;
+  transition:background .12s ease;
+}
+.chimp-sq:hover{ background:#e8e8e8; }
+.chimp-sq.cleared{ background:transparent; cursor:default; }
+.chimp-sq.cleared:hover{ background:transparent; }
+.chimp-sq.hidden-num{ color:transparent; }
+.chimp-stats{ font-size:24px; }
+.chimp-stats .val{ font-size:40px; }
+
+/* typing */
+.letters{
+  font-size:18px; background:rgba(255,255,255,.8); padding:20px;
+  border-radius:10px; line-height:1.6; cursor:text; text-align:left;
+  color:var(--textColor);
+}
+.letters:focus,.letters:hover{ background:rgba(255,255,255,.9); }
+.letters span.incomplete{ color:var(--textColor); }
+.letters span.right{ background:rgba(35,222,35,.5); color:var(--textColor); }
+.letters span.wrong{ background:rgba(255,0,0,.5); color:#fff; }
+.letters:focus span.current{ border-left:2px solid #000; margin-left:-2px; animation:cursorBlink 1s infinite; }
+@keyframes cursorBlink{ 0%,50%{border-left:2px solid #000;} 51%,100%{border-left:2px solid transparent;} }
+.typing-time{ font-size:18px; }
+
+/* stats histogram */
+.chart{ width:100%; }
+.chart svg{ width:100%; height:auto; display:block; }
+.chart .bar{ fill:var(--accentColor); }
+.chart .bar.mine{ fill:var(--orange); }
+.chart .axis{ stroke:#c8cdd8; stroke-width:1; }
+.chart text{ font-family:Helvetica,Arial,sans-serif; fill:#666; }
+.stat-note{ color:#777; font-size:14px; margin-top:10px; }
+
+/* score screen */
+.score-label{ font-size:24px; }
+.score-value{ font-size:80px; line-height:1.1; }
+.score-value.secondary{ font-size:40px !important; }
+.score-actions{ margin-top:24px; display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+.link-btn{
+  background:none; color:#fff; text-decoration:underline; font-size:16px; padding:10px;
+}
+
+/* desktop only warning */
+.desktop-only-warning{ display:none; }
+.mobile-note{ display:none; }
+@media (max-width:700px){ .mobile-note{ display:block; font-size:14px; opacity:.85; margin-top:8px; } }
+@media (max-width:700px){
+  .desktop-only-warning{ display:block; text-align:center; padding:20px; }
+  .desktop-only{ display:none; }
+}
+
+.footer{ color:#a0a0a0; text-align:right; font-size:14px; line-height:1.7; padding-bottom:30px; }
+.footer a{ color:#a0a0a0; display:inline-block; }
+
+.hidden{ display:none !important; }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="nav-logo" href="#/" data-nav="home">
+      <svg viewBox="0 0 100 100" fill="currentColor"><path d="M50 5a45 45 0 100 90 45 45 0 000-90zm0 12a33 33 0 110 66 33 33 0 010-66zm0 10a23 23 0 100 46 23 23 0 000-46z"/></svg>
+      人类基准
+    </a>
+    <a class="nav-link" href="#/tests/reactiontime" data-nav="reactiontime">反应时间</a>
+    <a class="nav-link" href="#/tests/sequence" data-nav="sequence">序列记忆<span class="new-badge">新</span></a>
+    <a class="nav-link" href="#/tests/aim" data-nav="aim">瞄准训练<span class="new-badge">新</span></a>
+    <a class="nav-link" href="#/tests/number-memory" data-nav="number-memory">数字记忆</a>
+    <a class="nav-link" href="#/tests/verbal-memory" data-nav="verbal-memory">语言记忆</a>
+    <a class="nav-link" href="#/tests/chimp" data-nav="chimp">黑猩猩测试</a>
+    <a class="nav-link" href="#/tests/memory" data-nav="memory">视觉记忆</a>
+    <a class="nav-link" href="#/tests/typing" data-nav="typing">打字速度</a>
+    <div class="nav-spacer"></div>
+  </div>
+</nav>
+
+<div id="app"></div>
+
+<div class="container">
+  <div class="footer">
+    <a href="#/">人类基准</a> &nbsp;·&nbsp;
+    <a href="#/about">关于</a> &nbsp;·&nbsp;
+    <a href="#/licensing">授权说明</a>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   Data & helpers
+   ========================================================= */
+const THEME = {
+  textColor:"#333", heroBlue:"#2B87D1", orange:"#ff9345", heroRed:"#ce2636",
+  heroGreen:"#4BDB6A", linkColor:"#45b1ff", accentColor:"#4d9bf0",
+  heroButton:"#ffd154"
+};
+
+const TESTS = {
+  reactiontime:{ testId:"reactiontime", title:"反应时间", description:"测试你的视觉反应速度。",
+    units:"ms", scoreColumnTitle:"用时", scoreRowSuffix:"毫秒", url:"#/tests/reactiontime", higherIsBetter:false },
+  sequence:{ testId:"sequence", title:"序列记忆", description:"记住越来越长的方块点亮顺序。",
+    units:"points", scoreColumnTitle:"关卡", scoreRowSuffix:"关", url:"#/tests/sequence", higherIsBetter:true, isNew:true },
+  aim:{ testId:"aim", title:"瞄准训练", description:"你能多快击中全部目标？",
+    units:"ms", scoreColumnTitle:"用时", scoreRowSuffix:"毫秒", url:"#/tests/aim", higherIsBetter:false, isNew:true },
+  "number-memory":{ testId:"number-memory", title:"数字记忆", description:"记住你能记住的最长数字。",
+    units:"digits", scoreColumnTitle:"位数", scoreRowSuffix:"位", url:"#/tests/number-memory", higherIsBetter:true },
+  "verbal-memory":{ testId:"verbal-memory", title:"语言记忆", description:"在短时记忆中尽可能多地存住单词。",
+    units:"points", scoreColumnTitle:"得分", scoreRowSuffix:"分", url:"#/tests/verbal-memory", higherIsBetter:true },
+  chimp:{ testId:"chimp", title:"黑猩猩测试", description:"你比黑猩猩更聪明吗？",
+    units:"points", scoreColumnTitle:"得分", scoreRowSuffix:"分", url:"#/tests/chimp", higherIsBetter:true },
+  memory:{ testId:"memory", title:"视觉记忆", description:"记住越来越大的方块阵列。",
+    units:"points", scoreColumnTitle:"关卡", scoreRowSuffix:"关", url:"#/tests/memory", higherIsBetter:true },
+  typing:{ testId:"typing", title:"打字速度", description:"你每分钟能打多少个单词？",
+    units:"wpm", scoreColumnTitle:"WPM", scoreRowSuffix:"WPM", url:"#/tests/typing", higherIsBetter:true }
+};
+
+const NAV_ORDER = ["reactiontime","sequence","aim","number-memory","verbal-memory","chimp","memory","typing"];
+
+// Distribution data mirrored from the public stats endpoint of the original site
+const DIST = {
+"reactiontime":[{"id":0,"count":32},{"id":25,"count":22},{"id":50,"count":18},{"id":75,"count":7},{"id":100,"count":80},{"id":125,"count":690},{"id":150,"count":4593},{"id":175,"count":12677},{"id":200,"count":15342},{"id":225,"count":14149},{"id":250,"count":9769},{"id":275,"count":5539},{"id":300,"count":2813},{"id":325,"count":1597},{"id":350,"count":925},{"id":375,"count":572},{"id":400,"count":389},{"id":425,"count":256},{"id":450,"count":194},{"id":475,"count":147},{"id":500,"count":98},{"id":525,"count":82},{"id":550,"count":61},{"id":575,"count":45},{"id":600,"count":42},{"id":625,"count":30},{"id":650,"count":24},{"id":675,"count":15},{"id":700,"count":12},{"id":725,"count":9},{"id":750,"count":13},{"id":775,"count":5},{"id":800,"count":2},{"id":825,"count":3},{"id":850,"count":1},{"id":875,"count":3},{"id":900,"count":1},{"id":925,"count":0},{"id":950,"count":0},{"id":975,"count":0}],
+"sequence":[{"id":0,"count":0},{"id":1,"count":762},{"id":2,"count":1447},{"id":3,"count":623},{"id":4,"count":2029},{"id":5,"count":1857},{"id":6,"count":1177},{"id":7,"count":3454},{"id":8,"count":2447},{"id":9,"count":1426},{"id":10,"count":3926},{"id":11,"count":2197},{"id":12,"count":1489},{"id":13,"count":2208},{"id":14,"count":1595},{"id":15,"count":1146},{"id":16,"count":1040},{"id":17,"count":714},{"id":18,"count":520},{"id":19,"count":385},{"id":20,"count":269},{"id":21,"count":203},{"id":22,"count":151},{"id":23,"count":116},{"id":24,"count":88},{"id":25,"count":70},{"id":26,"count":56},{"id":27,"count":42},{"id":28,"count":36},{"id":29,"count":30},{"id":30,"count":26},{"id":31,"count":22},{"id":32,"count":16},{"id":33,"count":12},{"id":34,"count":10},{"id":35,"count":8},{"id":36,"count":6},{"id":37,"count":5},{"id":38,"count":4},{"id":39,"count":3},{"id":40,"count":3},{"id":41,"count":3},{"id":42,"count":3},{"id":43,"count":2},{"id":44,"count":2},{"id":45,"count":2},{"id":46,"count":2},{"id":47,"count":2},{"id":48,"count":1},{"id":49,"count":1},{"id":50,"count":1},{"id":51,"count":1},{"id":52,"count":1},{"id":53,"count":1},{"id":54,"count":1},{"id":55,"count":0},{"id":56,"count":0},{"id":57,"count":0},{"id":58,"count":0},{"id":59,"count":0}],
+"aim":[{"id":0,"count":20},{"id":50,"count":23},{"id":100,"count":7},{"id":150,"count":5},{"id":200,"count":96},{"id":250,"count":109},{"id":300,"count":397},{"id":350,"count":1037},{"id":400,"count":2237},{"id":450,"count":3511},{"id":500,"count":4380},{"id":550,"count":4526},{"id":600,"count":3631},{"id":650,"count":2691},{"id":700,"count":3735},{"id":750,"count":1302},{"id":800,"count":592},{"id":850,"count":288},{"id":900,"count":166},{"id":950,"count":195},{"id":1000,"count":71},{"id":1050,"count":56},{"id":1100,"count":42},{"id":1150,"count":25},{"id":1200,"count":11},{"id":1250,"count":9},{"id":1300,"count":14},{"id":1350,"count":13},{"id":1400,"count":4},{"id":1450,"count":2},{"id":1500,"count":6},{"id":1550,"count":10},{"id":1600,"count":1},{"id":1650,"count":1},{"id":1700,"count":0},{"id":1750,"count":0},{"id":1800,"count":0},{"id":1850,"count":0},{"id":1900,"count":1},{"id":1950,"count":0}],
+"number-memory":[{"id":0,"count":0},{"id":1,"count":328},{"id":2,"count":79},{"id":3,"count":77},{"id":4,"count":123},{"id":5,"count":326},{"id":6,"count":858},{"id":7,"count":2431},{"id":8,"count":4396},{"id":9,"count":5461},{"id":10,"count":4265},{"id":11,"count":2798},{"id":12,"count":1365},{"id":13,"count":658},{"id":14,"count":364},{"id":15,"count":184},{"id":16,"count":113},{"id":17,"count":61},{"id":18,"count":45},{"id":19,"count":19},{"id":20,"count":14},{"id":21,"count":39},{"id":22,"count":22},{"id":23,"count":8},{"id":24,"count":13},{"id":25,"count":8},{"id":26,"count":6},{"id":27,"count":6},{"id":28,"count":3},{"id":29,"count":1},{"id":30,"count":4},{"id":31,"count":1},{"id":32,"count":4},{"id":33,"count":2},{"id":34,"count":1},{"id":35,"count":1},{"id":36,"count":0},{"id":37,"count":0},{"id":38,"count":0},{"id":39,"count":0}],
+"verbal-memory":[{"id":0,"count":3216},{"id":10,"count":2591},{"id":20,"count":3405},{"id":30,"count":3660},{"id":40,"count":3285},{"id":50,"count":2649},{"id":60,"count":2069},{"id":70,"count":1515},{"id":80,"count":1145},{"id":90,"count":890},{"id":100,"count":643},{"id":110,"count":462},{"id":120,"count":337},{"id":130,"count":252},{"id":140,"count":181},{"id":150,"count":114},{"id":160,"count":103},{"id":170,"count":85},{"id":180,"count":61},{"id":190,"count":53},{"id":200,"count":26},{"id":210,"count":33},{"id":220,"count":17},{"id":230,"count":16},{"id":240,"count":13},{"id":250,"count":18},{"id":260,"count":11},{"id":270,"count":6},{"id":280,"count":4},{"id":290,"count":0}],
+"chimp":[{"id":0,"count":0},{"id":1,"count":0},{"id":2,"count":0},{"id":3,"count":0},{"id":4,"count":1721},{"id":5,"count":1290},{"id":6,"count":3160},{"id":7,"count":2874},{"id":8,"count":3831},{"id":9,"count":2692},{"id":10,"count":2386},{"id":11,"count":1517},{"id":12,"count":1086},{"id":13,"count":715},{"id":14,"count":489},{"id":15,"count":330},{"id":16,"count":241},{"id":17,"count":163},{"id":18,"count":112},{"id":19,"count":76},{"id":20,"count":60},{"id":21,"count":44},{"id":22,"count":34},{"id":23,"count":26},{"id":24,"count":17},{"id":25,"count":13},{"id":26,"count":10},{"id":27,"count":8},{"id":28,"count":6},{"id":29,"count":4},{"id":30,"count":3},{"id":31,"count":3},{"id":32,"count":1},{"id":33,"count":1},{"id":34,"count":0},{"id":35,"count":0},{"id":36,"count":0},{"id":37,"count":0},{"id":38,"count":1},{"id":39,"count":0}],
+"memory":[{"id":0,"count":0},{"id":1,"count":74},{"id":2,"count":24},{"id":3,"count":11},{"id":4,"count":30},{"id":5,"count":58},{"id":6,"count":167},{"id":7,"count":343},{"id":8,"count":622},{"id":9,"count":1057},{"id":10,"count":1519},{"id":11,"count":1827},{"id":12,"count":1870},{"id":13,"count":1713},{"id":14,"count":1461},{"id":15,"count":1206},{"id":16,"count":989},{"id":17,"count":798},{"id":18,"count":649},{"id":19,"count":515},{"id":20,"count":400},{"id":21,"count":330},{"id":22,"count":263},{"id":23,"count":219},{"id":24,"count":176},{"id":25,"count":142},{"id":26,"count":115},{"id":27,"count":95},{"id":28,"count":77},{"id":29,"count":62},{"id":30,"count":51},{"id":31,"count":42},{"id":32,"count":35},{"id":33,"count":29},{"id":34,"count":23},{"id":35,"count":19},{"id":36,"count":16},{"id":37,"count":13},{"id":38,"count":10},{"id":39,"count":8}],
+"typing":[{"id":0,"count":379},{"id":10,"count":847},{"id":20,"count":2105},{"id":30,"count":3133},{"id":40,"count":3524},{"id":50,"count":3290},{"id":60,"count":2820},{"id":70,"count":2105},{"id":80,"count":1620},{"id":90,"count":1022},{"id":100,"count":650},{"id":110,"count":416},{"id":120,"count":248},{"id":130,"count":141},{"id":140,"count":89},{"id":150,"count":57},{"id":160,"count":33},{"id":170,"count":22},{"id":180,"count":14},{"id":190,"count":10},{"id":200,"count":6},{"id":210,"count":4},{"id":220,"count":3},{"id":230,"count":2},{"id":240,"count":2},{"id":250,"count":1},{"id":260,"count":1},{"id":270,"count":1},{"id":280,"count":0},{"id":290,"count":0},{"id":300,"count":0},{"id":310,"count":0},{"id":320,"count":0},{"id":330,"count":0},{"id":340,"count":0},{"id":350,"count":0},{"id":360,"count":0},{"id":370,"count":0},{"id":380,"count":0},{"id":390,"count":0}]
+};
+
+const WORDS = ("时间 中国 世界 生活 工作 学习 问题 方法 结果 原因 朋友 家庭 学校 老师 学生 医生 城市 农村 国家 社会 经济 文化 历史 科学 技术 电脑 手机 网络 软件 系统 数据 信息 知识 思想 感情 心情 快乐 幸福 痛苦 悲伤 希望 梦想 目标 计划 行动 努力 坚持 放弃 成功 失败 经验 教训 机会 挑战 困难 危险 安全 健康 疾病 医院 药品 治疗 运动 比赛 音乐 电影 电视 新闻 报纸 杂志 小说 故事 诗歌 艺术 绘画 摄影 旅游 风景 山水 天空 大地 海洋 河流 森林 草原 沙漠 气候 天气 春天 夏天 秋天 冬天 早晨 中午 晚上 昨天 今天 明天 现在 过去 未来 年龄 青春 记忆 回忆 思念 爱情 友谊 亲情 婚姻 孩子 父母 兄弟 姐妹 邻居 同事 老板 员工 公司 工厂 商店 市场 银行 医院 车站 机场 酒店 餐厅 厨房 卧室 客厅 阳台 花园 街道 马路 桥梁 建筑 房屋 家具 桌子 椅子 窗户 门口 墙壁 地板 灯光 颜色 红色 蓝色 绿色 黄色 黑色 白色 灰色 紫色 橙色 味道 声音 气味 触摸 感觉 温度 重量 长度 高度 速度 力量 能量 光明 黑暗 空气 水源 食物 水果 蔬菜 米饭 面条 面包 牛奶 咖啡 茶叶 糖水 盐巴 酱油 鸡蛋 鱼肉 牛肉 羊肉 猪肉 鸡肉 虾仁 豆腐 土豆 白菜 萝卜 西瓜 苹果 香蕉 葡萄 橘子 草莓 桃子 樱桃 核桃 花生 瓜子 蜂蜜 巧克力 冰淇淋 蛋糕 饼干 糖果 早餐 午餐 晚餐 零食 饮料 杯子 盘子 筷子 勺子 刀子 锅子 火炉 冰箱 洗衣机 电视机 收音机 照相机 计算机 自行车 汽车 火车 飞机 轮船 地铁 公交 出租车 摩托车 电动车".split(" "));
+
+const TYPING_TEXT = "The quick brown fox jumps over the lazy dog while the sun sets slowly behind the distant mountains and a gentle breeze moves through the tall green grass near the quiet river bank where children often come to play after school and watch the small fish swimming in the clear shallow water under the old wooden bridge that has stood there for more than a hundred years.";
+
+const $ = (sel, root=document) => root.querySelector(sel);
+const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+const el = (tag, cls, html) => { const n = document.createElement(tag); if(cls) n.className = cls; if(html!=null) n.innerHTML = html; return n; };
+const randInt = n => Math.floor(Math.random()*n);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=randInt(i+1); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function fmtTime(ms){ const t=Math.floor(ms/3600000), n=Math.floor(ms%3600000/60000), r=Math.floor(ms%60000/1000);
+  let s=""; if(t>0) s+=t+":"+(n<10?"0":""); s+=n+":"+(r<10?"0":""); s+=r; return s; }
+
+/* localStorage score history */
+const STORE_KEY = "hb_scores_v1";
+function loadScores(){ try{ return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; }catch(e){ return {}; } }
+function saveScore(testId, value){
+  const all = loadScores();
+  if(!all[testId]) all[testId] = [];
+  all[testId].push({ v:value, t:Date.now() });
+  if(all[testId].length > 200) all[testId] = all[testId].slice(-200);
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(all)); }catch(e){}
+}
+function bestScore(testId){
+  const arr = loadScores()[testId];
+  if(!arr || !arr.length) return null;
+  const better = TESTS[testId].higherIsBetter;
+  return arr.reduce((a,b)=> better ? (b.v>a.v?b:a) : (b.v<a.v?b:a)).v;
+}
+
+/* percentile from distribution */
+function percentileOf(testId, value){
+  const d = DIST[testId]; if(!d) return null;
+  const higher = TESTS[testId].higherIsBetter;
+  let below = 0, total = 0;
+  for(const b of d){
+    total += b.count;
+    if(higher ? b.id < value : b.id > value) below += b.count;
+  }
+  if(!total) return null;
+  return Math.round(100 * below / total);
+}
+
+/* =========================================================
+   Score screen (shared)
+   ========================================================= */
+function scoreScreen(testId, displayScore, label, rawValue, onReset){
+  const t = TESTS[testId];
+  const wrap = el("div", "hero-content");
+  const b1 = el("div","hero-block");
+  const h1 = el("div","score-label", esc(label));
+  const val = el("div","score-value", esc(displayScore));
+  b1.appendChild(h1); b1.appendChild(val);
+
+  const pct = rawValue!=null ? percentileOf(testId, rawValue) : null;
+  const best = bestScore(testId);
+  const b2 = el("div","hero-block");
+  let sub = "";
+  if(pct!=null) sub += `<div style="margin-top:14px;font-size:18px;">优于 <b>${pct}%</b> 的人</div>`;
+  if(best!=null) sub += `<div style="margin-top:6px;font-size:16px;opacity:.85;">你的最佳：${esc(best)}${esc(t.scoreRowSuffix||"")}</div>`;
+  b2.innerHTML = sub;
+
+  const b3 = el("div","hero-block");
+  const again = el("button","btn", "再试一次");
+  again.onclick = e => { e.stopPropagation(); onReset && onReset(); };
+  b3.appendChild(again);
+
+  wrap.appendChild(b1); wrap.appendChild(b2); wrap.appendChild(b3);
+
+  // inline histogram under the score
+  const b4 = el("div","hero-block");
+  b4.style.maxWidth = "640px"; b4.style.margin = "26px auto 0";
+  b4.appendChild(histogram(testId, rawValue));
+  wrap.appendChild(b4);
+  return wrap;
+}
+
+/* =========================================================
+   Histogram chart
+   ========================================================= */
+function histogram(testId, userValue){
+  const d = DIST[testId]; if(!d) return el("div");
+  const W = 900, H = 260, padL = 40, padR = 12, padT = 14, padB = 28;
+  const innerW = W - padL - padR, innerH = H - padT - padB;
+  const maxC = Math.max(...d.map(b=>b.count));
+  const bw = innerW / d.length;
+  // bucket closest to the user's result
+  let mineIdx = -1;
+  if(userValue != null){
+    let best = Infinity;
+    d.forEach((b,i)=>{ const diff = Math.abs(b.id - userValue); if(diff < best){ best = diff; mineIdx = i; } });
+  }
+  let bars = "";
+  d.forEach((b,i)=>{
+    const h = maxC ? (b.count/maxC)*innerH : 0;
+    const x = padL + i*bw;
+    const y = padT + innerH - h;
+    bars += `<rect class="bar${i===mineIdx?' mine':''}" x="${(x+1).toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(bw-2,1).toFixed(1)}" height="${Math.max(h,0).toFixed(1)}"></rect>`;
+  });
+  const tickEvery = Math.ceil(d.length/10);
+  let ticks = "";
+  d.forEach((b,i)=>{ if(i%tickEvery===0){ const x = padL + i*bw + bw/2; ticks += `<text x="${x.toFixed(1)}" y="${H-8}" font-size="11" text-anchor="middle">${b.id}</text>`; } });
+  const svg = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="成绩分布">
+    <line class="axis" x1="${padL}" y1="${padT+innerH}" x2="${W-padR}" y2="${padT+innerH}"></line>
+    ${bars}${ticks}</svg>`;
+  const wrap = el("div","chart");
+  wrap.innerHTML = svg;
+  const note = el("div","stat-note","成绩分布（数据镜像自原站公开统计）。橙色柱 = 你的成绩。");
+  wrap.appendChild(note);
+  return wrap;
+}
+
+/* =========================================================
+   Router
+   ========================================================= */
+const app = $("#app");
+let currentCleanup = null;
+function cleanup(){ if(typeof currentCleanup === "function"){ try{ currentCleanup(); }catch(e){} } currentCleanup = null; }
+
+function route(){
+  cleanup();
+  const hash = location.hash || "#/";
+  $$(".nav-link").forEach(a=>a.classList.remove("active"));
+
+  let name = hash.replace(/^#\/?/, "");
+  if(name.startsWith("tests/")) name = name.slice(6);
+  if(!name || name === "home"){ renderHome(); return; }
+  if(TESTS[name]){
+    const link = $(`.nav-link[data-nav="${name}"]`); if(link) link.classList.add("active");
+    renderTest(name); return;
+  }
+  if(name === "about"){ renderAbout(); return; }
+  if(name === "licensing"){ renderLicensing(); return; }
+  renderHome();
+}
+
+/* =========================================================
+   Home page
+   ========================================================= */
+function iconSvg(cls){
+  return `<svg${cls?' class="'+cls+'"':''} viewBox="0 0 100 100" fill="none" stroke="#2B87D1" stroke-width="4">
+    <circle cx="50" cy="50" r="34"></circle>
+    <circle cx="50" cy="50" r="22"></circle>
+    <circle cx="50" cy="50" r="10" fill="#2B87D1"></circle>
+  </svg>`;
+}
+function homeIcon(){ return iconSvg("card-icon"); }
+function testCard(id){
+  const t = TESTS[id];
+  const a = el("a","card");
+  a.href = t.url;
+  a.innerHTML = `${t.isNew?'<div class="badge-new">新</div>':''}${homeIcon()}<h3>${esc(t.title)}</h3><p>${esc(t.description)}</p>`;
+  return a;
+}
+function renderHome(){
+  app.innerHTML = "";
+  const hero = el("div","hero");
+  const inner = el("div","hero-content");
+  inner.innerHTML = `
+    <div class="hero-block">
+      <div class="hero-icon pulse-faint">${iconSvg(null)}</div>
+    </div>
+    <div class="hero-block fade-in">
+      <h1>人类基准</h1>
+    </div>
+    <div class="hero-block fade-in-delay">
+      <h2>用脑力游戏和认知测试，衡量你的大脑能力。</h2>
+    </div>
+    <div class="hero-block fade-in-delay">
+      <a class="btn-start" href="#/tests/reactiontime">开始测试</a>
+    </div>`;
+  hero.appendChild(inner);
+  app.appendChild(hero);
+
+  const c = el("div","container");
+  c.appendChild(rowOf(["reactiontime","sequence","aim"]));
+  c.appendChild(rowOf(["number-memory","verbal-memory","chimp"]));
+  c.appendChild(rowOf(["memory","typing"]));
+  app.appendChild(c);
+
+  // best scores panel
+  const best = el("div","container");
+  const box = el("div","prose");
+  let rows = NAV_ORDER.map(id=>{
+    const b = bestScore(id);
+    return `<tr><td style="padding:6px 12px 6px 0;"><a href="${TESTS[id].url}">${esc(TESTS[id].title)}</a></td>
+      <td style="padding:6px 0;">${b==null?'<span style="color:#aaa;">—</span>':esc(b)+esc(TESTS[id].scoreRowSuffix||'')}</td></tr>`;
+  }).join("");
+  box.innerHTML = `<h2 style="font-weight:bold;font-size:24px;">你的个人最佳</h2>
+    <table style="margin-top:10px;border-collapse:collapse;">${rows}</table>
+    <p style="margin-top:14px;font-size:14px;color:#888;">成绩保存在本机浏览器中。</p>`;
+  best.appendChild(box);
+  app.appendChild(best);
+}
+function rowOf(ids){
+  const r = el("div","row");
+  ids.forEach(id=>r.appendChild(testCard(id)));
+  return r;
+}
+
+function renderAbout(){
+  app.innerHTML = "";
+  const c = el("div","container");
+  const box = el("div","prose");
+  box.innerHTML = `<h1>关于</h1>
+  <p>这是一个单文件、可离线运行的复刻版，灵感与界面参考自 <a href="https://humanbenchmark.com/" target="_blank" rel="noopener">humanbenchmark.com</a>。全部八项认知测试都可以直接在浏览器里游玩。</p>
+  <h2>包含的测试</h2>
+  <p>反应时间、序列记忆、瞄准训练、数字记忆、语言记忆、黑猩猩测试、视觉记忆、打字速度。</p>
+  <h2>说明</h2>
+  <p>成绩记录与个人最佳保存在浏览器的本地存储中，没有任何数据会上传到服务器。</p>`;
+  c.appendChild(box); app.appendChild(c);
+}
+function renderLicensing(){
+  app.innerHTML = "";
+  const c = el("div","container");
+  const box = el("div","prose");
+  box.innerHTML = `<h1>授权说明</h1><p>本项目仅供个人学习与教学演示使用。原始创意、品牌与测试设计归 humanbenchmark.com 所有。</p>
+  <p>本页使用的成绩分布数据镜像自原站公开的统计接口，仅用于展示。</p>`;
+  c.appendChild(box); app.appendChild(c);
+}
+
+/* =========================================================
+   Test dispatcher
+   ========================================================= */
+function renderTest(id){
+  app.innerHTML = "";
+  const hero = el("div","hero test-hero");
+  const content = el("div","hero-content");
+  hero.appendChild(content);
+  app.appendChild(hero);
+  const below = el("div","container");
+  app.appendChild(below);
+
+  const ctx = { hero, content, below, setPhase:null };
+  ({ reactiontime:reactionTimeTest, sequence:sequenceTest, aim:aimTest,
+     "number-memory":numberMemoryTest, "verbal-memory":verbalMemoryTest,
+     chimp:chimpTest, memory:visualMemoryTest, typing:typingTest }[id])(ctx);
+  renderTestInfo(ctx, id);
+}
+
+function renderTestInfo(ctx, id){
+  const t = TESTS[id];
+  const row = el("div","row");
+  const box = el("div","prose");
+  box.innerHTML = `<h2>关于这个测试</h2><p>${esc(t.description)}</p>`;
+  row.appendChild(box);
+  ctx.below.appendChild(row);
+
+  const row2 = el("div","row");
+  const box2 = el("div","prose");
+  box2.appendChild(el("h2", null, "统计数据"));
+  box2.appendChild(histogram(id, bestScore(id)));
+  row2.appendChild(box2);
+  ctx.below.appendChild(row2);
+}
+
+/* =========================================================
+   1) Reaction Time
+   ========================================================= */
+function reactionTimeTest(ctx){
+  const { hero, content } = ctx;
+  const TRIALS = 5;
+  let phase = "splash";     // splash | waiting | go | scold | result | score
+  let trials = [], currentTrial = null, timerId = null, goAt = 0;
+
+  function newTrial(){ currentTrial = { timeWaited: 2500 + Math.random()*2500 }; }
+
+  function average(){ if(!trials.length) return 0; return trials.reduce((a,b)=>a+b,0)/trials.length; }
+
+  function setPhase(p, extra){
+    phase = p;
+    hero.className = "hero test-hero view-" + p;
+    render(extra);
+  }
+
+  function render(extra){
+    content.innerHTML = "";
+    const avg = average();
+    if(phase === "splash"){
+      content.innerHTML = `
+        <div class="hero-block">
+          <h1 class="fade-in">反应时间测试</h1>
+        </div>
+        <div class="hero-block fade-in-delay">
+          <h2>当红色方块变绿时，尽可能快地点击。</h2>
+          <h2>点击任意位置开始。</h2>
+        </div>`;
+    } else if(phase === "waiting"){
+      content.innerHTML = `<div class="hero-block"><h1 class="rt-h1"><div>等待变绿</div></h1></div>
+        <div class="hero-block"><h2>&nbsp;</h2></div>`;
+      if(trials.length){
+        content.querySelector(".hero-block").insertAdjacentHTML("beforeend",
+          `<div class="progress"><span class="tries">第 ${trials.length} 次</span> <span class="average">平均 ${avg.toFixed()}ms</span></div>`);
+      }
+    } else if(phase === "go"){
+      content.innerHTML = `<div class="hero-block"><h1 class="rt-h1"><div>点击！</div></h1></div>
+        <div class="hero-block"><h2>&nbsp;</h2></div>`;
+    } else if(phase === "scold"){
+      content.innerHTML = `<div class="hero-block"><h1 class="rt-h1"><div>太早了！</div></h1></div>
+        <div class="hero-block"><h2>点击重试。</h2></div>`;
+    } else if(phase === "result"){
+      content.innerHTML = `<div class="hero-block"><h1 class="rt-h1"><div>${extra} 毫秒</div></h1></div>
+        <div class="hero-block"><h2>点击继续</h2></div>`;
+    } else if(phase === "score"){
+      content.appendChild(scoreScreen("reactiontime", Math.round(avg)+"毫秒", "反应时间", Math.round(avg), reset));
+      content.querySelector(".btn").addEventListener("click", e=>e.stopPropagation());
+    }
+  }
+
+  function reset(){ clearTimeout(timerId); trials = []; newTrial(); setPhase("splash"); }
+
+  function onClick(){
+    if(phase === "splash"){ newTrial(); setPhase("waiting"); return; }
+    if(phase === "waiting"){ clearTimeout(timerId); setPhase("scold"); return; }
+    if(phase === "go"){
+      const ms = performance.now() - goAt;
+      trials.push(ms);
+      if(trials.length >= TRIALS){ saveScore("reactiontime", Math.round(average())); setPhase("score"); }
+      else { newTrial(); setPhase("result", Math.round(ms)); }
+      return;
+    }
+    if(phase === "scold"){ newTrial(); setPhase("waiting"); return; }
+    if(phase === "result"){ newTrial(); setPhase("waiting"); return; }
+  }
+
+  function startWaitTimer(){
+    clearTimeout(timerId);
+    timerId = setTimeout(()=>{ goAt = performance.now(); setPhase("go"); }, currentTrial.timeWaited);
+  }
+
+  const handler = ()=>{ onClick(); if(phase === "waiting") startWaitTimer(); };
+  hero.addEventListener("pointerdown", handler);
+  currentCleanup = ()=>{ clearTimeout(timerId); hero.removeEventListener("pointerdown", handler); };
+
+  setPhase("splash");
+}
+
+/* =========================================================
+   2) Sequence Memory
+   ========================================================= */
+function sequenceTest(ctx){
+  const { hero, content } = ctx;
+  const SIZE = 3;
+  let phase = "splash";  // splash | prompt | response | gameover | score
+  let sequence = [], promptProgress = 0, delay = 500, timerId = null, accepting = false;
+
+  function nextInSequence(){
+    const candidates = [0,1,2,3,4,5,6,7,8].filter(n => n !== sequence[sequence.length-1]);
+    sequence = sequence.concat([candidates[randInt(candidates.length)]]);
+  }
+
+  function setPhase(p){ phase = p; hero.className = "hero test-hero"; render(); }
+
+  function render(){
+    content.innerHTML = "";
+    if(phase === "splash"){
+      content.innerHTML = `<div class="hero-block"><h1 class="fade-in">序列记忆测试</h1></div>
+        <div class="hero-block fade-in-delay"><h2>记住方块点亮的顺序。</h2></div>
+        <div class="hero-block fade-in-delay"><button class="btn" id="seq-start">开始</button></div>`;
+      $("#seq-start", content).onclick = begin;
+      return;
+    }
+    if(phase === "gameover"){
+      content.appendChild(scoreScreen("sequence", "第 " + sequence.length + " 关", "序列记忆", sequence.length, reset));
+      content.querySelector(".btn").addEventListener("click", e=>e.stopPropagation());
+      return;
+    }
+    const board = el("div","hero-block");
+    board.appendChild(el("h2", null, "第 " + (sequence.length || 1) + " 关"));
+    const grid = el("div","sequence-board");
+    for(let y=0;y<SIZE;y++){
+      const row = el("div","sq-row");
+      for(let x=0;x<SIZE;x++){
+        const idx = y*SIZE + x;
+        const sq = el("div","square");
+        sq.dataset.idx = idx;
+        sq.addEventListener("pointerdown", ()=>onSquare(idx, sq));
+        row.appendChild(sq);
+      }
+      grid.appendChild(row);
+    }
+    board.appendChild(grid);
+    content.appendChild(board);
+  }
+
+  function highlight(idx, dur=320){
+    const sq = $(`.square[data-idx="${idx}"]`, content);
+    if(!sq) return;
+    sq.classList.add("active");
+    setTimeout(()=>sq.classList.remove("active"), dur);
+  }
+
+  function begin(){
+    sequence = []; nextInSequence();
+    startRound();
+  }
+  function startRound(){
+    promptProgress = -1; accepting = false;
+    setPhase("prompt");
+    // first square appears after a longer pause, then 500ms between squares
+    timerId = setTimeout(tick, 1000);
+  }
+  function tick(){
+    if(phase !== "prompt") return;
+    if(promptProgress + 1 >= sequence.length){
+      phase = "response"; promptProgress = 0; accepting = true;
+      $$(".square.active", content).forEach(s=>s.classList.remove("active"));
+      return;
+    }
+    promptProgress++;
+    highlight(sequence[promptProgress], 320);
+    timerId = setTimeout(tick, 620);
+  }
+  function onSquare(idx, node){
+    if(phase !== "response") return;
+    if(sequence[promptProgress] === idx){
+      node.classList.add("active");
+      setTimeout(()=>node.classList.remove("active"), 180);
+      if(promptProgress + 1 >= sequence.length){
+        nextInSequence();
+        startRound();
+      } else promptProgress++;
+    } else {
+      node.classList.add("error");
+      setTimeout(()=>{
+        setPhase("gameover");
+      }, 320);
+    }
+  }
+  function reset(){ clearTimeout(timerId); sequence = []; setPhase("splash"); }
+
+  currentCleanup = ()=>clearTimeout(timerId);
+  setPhase("splash");
+}
+
+/* =========================================================
+   3) Aim Trainer
+   ========================================================= */
+function aimTest(ctx){
+  const { hero, content } = ctx;
+  const SIZE = 100, TOTAL = 30;
+  let results = [], targets = [], phase = "splash";
+  let boardEl = null, remEl = null;
+
+  function setPhase(p){ phase = p; hero.className = "hero test-hero"; render(); }
+  // positions stored as fractions of the board so it scales on any screen
+  function newTarget(){
+    targets.push({ fx: 0.08 + Math.random()*0.84, fy: 0.14 + Math.random()*0.72, t: performance.now() });
+  }
+  function reset(){ results = []; targets = [{fx:0.5,fy:0.5,t:performance.now()}]; setPhase("splash"); }
+  function avg(){ return results.length>1 ? results.slice(1).reduce((a,b)=>a+b,0)/(results.length-1) : 0; }
+
+  // repaint only the targets; never rebuild the board mid-game
+  function paintTargets(){
+    if(!boardEl) return;
+    $$(".aim-target", boardEl).forEach(n=>n.remove());
+    targets.forEach(t=>{
+      const node = el("div","aim-target");
+      node.style.left = (t.fx*100) + "%"; node.style.top = (t.fy*100) + "%";
+      node.innerHTML = `<div class="aim-dot"></div><div class="aim-ring"></div><div class="aim-center"></div>`;
+      node.addEventListener("pointerdown", e=>{
+        e.stopPropagation();
+        if(phase !== "play") return;
+        results.push(performance.now() - t.t);
+        targets.splice(targets.indexOf(t),1);
+        if(results.length >= TOTAL){
+          saveScore("aim", Math.round(avg()));
+          setPhase("score");
+        } else { newTarget(); paintTargets(); }
+      });
+      boardEl.appendChild(node);
+    });
+    updateRemaining();
+  }
+  function updateRemaining(){
+    if(remEl) remEl.innerHTML = `剩余：<span class="val">${TOTAL - results.length}</span>`;
+  }
+
+  function render(){
+    content.innerHTML = "";
+    if(phase === "splash"){
+      content.style.padding = "0";
+      content.innerHTML = `<div style="display:flex;flex-direction:column;justify-content:center;height:100%;">
+        <div class="hero-block"><h1 class="fade-in">瞄准训练</h1></div>
+        <div class="hero-block fade-in-delay"><p>尽可能快地击中 30 个目标。</p>
+        <p>点击上方的目标开始。</p></div></div>`;
+      return;
+    }
+    if(phase === "play"){
+      content.style.padding = "0";
+      boardEl = el("div","aim-board");
+      remEl = el("div","hero-block aim-remaining");
+      remEl.style.position = "absolute"; remEl.style.top = "14px"; remEl.style.left = "0"; remEl.style.right = "0";
+      boardEl.appendChild(remEl);
+      content.appendChild(boardEl);
+      paintTargets();
+      return;
+    }
+    if(phase === "score"){
+      content.style.padding = "20px";
+      boardEl = null; remEl = null;
+      content.appendChild(scoreScreen("aim", Math.round(avg())+"毫秒", "每个目标平均用时", Math.round(avg()), reset));
+      content.querySelector(".btn").addEventListener("click", e=>e.stopPropagation());
+    }
+  }
+  function start(){ results = []; targets = []; newTarget(); setPhase("play"); }
+
+  // clicking anywhere on the splash hero starts the test
+  const splashHandler = ()=>{ if(phase === "splash") start(); };
+  hero.addEventListener("pointerdown", splashHandler);
+  currentCleanup = ()=>{ hero.removeEventListener("pointerdown", splashHandler); boardEl = null; remEl = null; };
+  setPhase("splash");
+}
+
+/* =========================================================
+   4) Number Memory
+   ========================================================= */
+function numberMemoryTest(ctx){
+  const { hero, content } = ctx;
+  let phase = "splash";  // splash | question | prompt | showanswer
+  let level = 0, currentAnswer = "", userAnswer = "", timeLimit = 0, startedAt = 0, timerId = null, keyHandler = null;
+
+  function setPhase(p){ phase = p; hero.className = "hero test-hero"; render(); }
+  function nextLevel(){
+    level++;
+    currentAnswer = String(randInt(9)+1);
+    for(let i=0;i<level-1;i++) currentAnswer += String(randInt(10));
+    timeLimit = level*800 + 1000;
+    startedAt = performance.now();
+    userAnswer = "";
+    setPhase("question");
+  }
+  function reset(){ clearTimeout(timerId); if(keyHandler){ document.removeEventListener("keydown", keyHandler); keyHandler = null; } level = 0; setPhase("splash"); }
+
+  function render(){
+    content.innerHTML = "";
+    if(phase === "splash"){
+      content.innerHTML = `<div class="hero-block"><h1 class="fade-in">数字记忆</h1></div>
+        <div class="hero-block fade-in-delay"><h2>普通人一次能记住 7 位数字，你能更多吗？</h2></div>
+        <div class="hero-block fade-in-delay"><button class="btn" id="nm-start">开始</button></div>`;
+      $("#nm-start", content).onclick = nextLevel;
+      return;
+    }
+    if(phase === "question"){
+      const b = el("div","hero-block");
+      b.innerHTML = `<div class="big-number${currentAnswer.length>9?' smaller':''}">${esc(currentAnswer)}</div>
+        <div class="number-timer-container"><div class="number-timer-bar" id="nm-bar"></div></div>`;
+      content.appendChild(b);
+      const bar = $("#nm-bar", content);
+      requestAnimationFrame(()=>{ bar.style.transition = `width ${timeLimit}ms linear`; bar.style.width = "0%"; });
+      timerId = setTimeout(()=>setPhase("prompt"), timeLimit);
+      return;
+    }
+    if(phase === "prompt"){
+      const b = el("div","hero-block number-test");
+      b.innerHTML = `<h2>刚才的数字是多少？</h2>
+        <div style="font-size:14px;opacity:.75;margin-bottom:10px;">按回车提交</div>`;
+      const input = el("input"); input.type = "text"; input.inputMode = "numeric";
+      input.setAttribute("pattern","[0-9]*"); input.autofocus = true;
+      input.style.cssText = "background:rgba(0,0,100,.2);border-radius:3px;text-align:center;font-size:48px;width:100%;border:none;color:#fff;padding:6px 10px;outline:none;";
+      input.oninput = ()=>{ input.value = input.value.replace(/[^0-9]/g,""); };
+      b.appendChild(input);
+      const btn = el("button","btn","提交"); btn.style.marginTop = "18px";
+      btn.onclick = submit;
+      b.appendChild(btn);
+      content.appendChild(b);
+      setTimeout(()=>input.focus(), 30);
+      input.addEventListener("keydown", e=>{ if(e.key === "Enter"){ e.preventDefault(); submit(); } });
+      function submit(){
+        userAnswer = input.value;
+        setPhase("showanswer");
+      }
+      return;
+    }
+    if(phase === "showanswer"){
+      const correct = userAnswer === currentAnswer;
+      hero.className = "hero test-hero " + (correct ? "anim-correct" : "anim-incorrect");
+      const b = el("div","hero-block");
+      b.innerHTML = `<div class="answer-row">第 ${level} 关</div>
+        <div class="answer-row"><span class="label">正确答案：</span> <span style="font-size:40px;">${esc(currentAnswer)}</span></div>
+        <div class="answer-row"><span class="label">你的答案：</span> <span style="font-size:40px;${correct?"":"text-decoration:line-through;opacity:.7;"}">${esc(userAnswer||"—")}</span></div>`;
+      content.appendChild(b);
+      const b2 = el("div","hero-block");
+      if(correct){
+        const btn = el("button","btn","下一关");
+        btn.onclick = nextLevel; b2.appendChild(btn);
+        b2.insertAdjacentHTML("beforeend", `<div style="margin-top:10px;font-size:14px;opacity:.8;">或按回车</div>`);
+        const kh = e=>{ if(e.key === "Enter"){ e.preventDefault(); document.removeEventListener("keydown", kh); keyHandler = null; nextLevel(); } };
+        keyHandler = kh;
+        document.addEventListener("keydown", kh);
+      } else {
+        saveScore("number-memory", Math.max(level-1, 0));
+        const btn = el("button","btn","再试一次");
+        btn.onclick = reset; b2.appendChild(btn);
+      }
+      content.appendChild(b2);
+      return;
+    }
+  }
+
+  currentCleanup = ()=>{ clearTimeout(timerId); if(keyHandler) document.removeEventListener("keydown", keyHandler); };
+  setPhase("splash");
+}
+
+/* =========================================================
+   5) Verbal Memory
+   ========================================================= */
+function verbalMemoryTest(ctx){
+  const { hero, content } = ctx;
+  let state = "splash";  // splash | question | gameover
+  let score = 0, lives = 3, turn = 0, seen = [], currentWord = "";
+  let keyHandler = null;
+
+  function setPhase(p){ state = p; hero.className = "hero test-hero"; render(); }
+  function detachKeys(){ if(keyHandler){ document.removeEventListener("keydown", keyHandler); keyHandler = null; } }
+  function nextQuestion(){
+    let w = currentWord, guard = 0;
+    while(w === currentWord && guard++ < 80){
+      w = (Math.random() < 0.5 || seen.length === 0) ? WORDS[randInt(WORDS.length)] : seen[randInt(seen.length)];
+    }
+    currentWord = w;
+    turn++;
+    setPhase("question");
+  }
+  function answer(userSaysSeen){
+    if(state !== "question") return;
+    detachKeys();
+    const isSeen = seen.indexOf(currentWord) !== -1;
+    const correct = (userSaysSeen === isSeen);
+    if(correct) score++; else lives--;
+    if(!isSeen) seen.push(currentWord);
+    if(lives > 0) nextQuestion();
+    else { saveScore("verbal-memory", score); setPhase("gameover"); }
+  }
+  function reset(){ detachKeys(); score = 0; lives = 3; turn = 0; seen = []; currentWord = ""; nextQuestion(); }
+
+  function render(){
+    content.innerHTML = "";
+    if(state === "splash"){
+      content.innerHTML = `<div class="hero-block"><h1 class="fade-in">语言记忆测试</h1></div>
+        <div class="hero-block fade-in-delay"><h2>你会一个接一个地看到词语。<br>如果这个词在测试中出现过，点击「见过」；如果是新词，点击「新词」。</h2></div>
+        <div class="hero-block fade-in-delay"><button class="btn" id="vm-start">开始</button></div>`;
+      $("#vm-start", content).onclick = reset;
+      return;
+    }
+    if(state === "question"){
+      const b = el("div","hero-block verbal");
+      b.innerHTML = `<div class="item lives">生命：${"❤".repeat(Math.max(lives,0))}${"♡".repeat(Math.max(3-lives,0))}</div>
+        <div class="item">得分：${score}</div>`;
+      content.appendChild(b);
+      const w = el("div","hero-block verbal");
+      w.innerHTML = `<div class="word">${esc(currentWord)}</div>`;
+      content.appendChild(w);
+      const btns = el("div","hero-block verbal");
+      const g = el("div","btn-group");
+      const bNew = el("button","btn","新词"); bNew.onclick = ()=>answer(false);
+      const bSeen = el("button","btn","见过"); bSeen.onclick = ()=>answer(true);
+      g.appendChild(bNew); g.appendChild(bSeen);
+      btns.appendChild(g);
+      content.appendChild(btns);
+      detachKeys();
+      keyHandler = e=>{
+        const k = e.key.toLowerCase();
+        if(e.key === "ArrowLeft" || k === "a") answer(false);
+        else if(e.key === "ArrowRight" || k === "d") answer(true);
+      };
+      document.addEventListener("keydown", keyHandler);
+      return;
+    }
+    if(state === "gameover"){
+      content.appendChild(scoreScreen("verbal-memory", String(score), "语言记忆", score, reset));
+      content.querySelector(".btn").addEventListener("click", e=>e.stopPropagation());
+    }
+  }
+
+  currentCleanup = detachKeys;
+  setPhase("splash");
+}
+
+/* =========================================================
+   6) Chimp Test
+   ========================================================= */
+function chimpTest(ctx){
+  const { hero, content } = ctx;
+  const COLS = 8, ROWS = 5, START = 4, STRIKES_MAX = 3;
+  let state = "splash";   // splash | normal | beatLevel | failedLevel | scoreScreen
+  let level = 0, board = [], currentGuess = 1, strikes = 0, hideNumbers = false;
+
+  function blankBoard(){ return Array.from({length:ROWS},()=>Array.from({length:COLS},()=>null)); }
+  function makeBoard(n){
+    const b = blankBoard();
+    let i = 1;
+    while(i <= n){
+      const x = randInt(COLS), y = randInt(ROWS);
+      if(b[y][x] === null){ b[y][x] = { x, y, n:i, cleared:false }; i++; }
+    }
+    return b;
+  }
+  function setState(s){ state = s; hero.className = "hero test-hero"; render(); }
+  function reset(){ level = 0; strikes = 0; currentGuess = 1; hideNumbers = false; board = []; setState("splash"); }
+  function newBoard(){
+    board = makeBoard(level + START);
+    currentGuess = 1; hideNumbers = false; setState("normal");
+  }
+  function click(x,y){
+    if(state !== "normal") return;
+    const cell = board[y][x];
+    if(!cell || cell.cleared) return;
+    if(cell.n !== currentGuess){
+      strikes++;
+      if(strikes >= STRIKES_MAX){ saveScore("chimp", level + START); setState("scoreScreen"); }
+      else { board = blankBoard(); setState("failedLevel"); }
+      return;
+    }
+    cell.cleared = true;
+    currentGuess++;
+    hideNumbers = level > 0;
+    if(currentGuess > START + level){
+      level++;
+      if(level + START > 40){ setState("scoreScreen"); }
+      else setState("beatLevel");
+    } else render();
+  }
+
+  function render(){
+    content.innerHTML = "";
+    if(state === "splash"){
+      content.innerHTML = `<div class="hero-block"><h1 class="fade-in" style="font-size:40px;">你比黑猩猩更聪明吗？</h1></div>
+        <div class="hero-block fade-in-delay"><p>按数字顺序，依次点击这些方块。</p>
+        <p>难度会逐关提高。</p></div>
+        <div class="hero-block fade-in-delay"><button class="btn" id="ch-start">开始测试</button></div>`;
+      $("#ch-start", content).onclick = ()=>{ level = 0; strikes = 0; newBoard(); };
+      return;
+    }
+    if(state === "normal"){
+      const wrap = el("div","hero-block chimp-board");
+      board.forEach((row,y)=>{
+        const r = el("div","chimp-row");
+        row.forEach((cell,x)=>{
+          if(!cell){
+            const sp = el("div","chimp-sq"); sp.style.background = "transparent"; sp.style.cursor = "default";
+            r.appendChild(sp); return;
+          }
+          const sq = el("div","chimp-sq");
+          if(cell.cleared){ sq.classList.add("cleared"); }
+          else {
+            sq.textContent = cell.n;
+            if(hideNumbers) sq.classList.add("hidden-num");
+            sq.onclick = ()=>click(x,y);
+          }
+          r.appendChild(sq);
+        });
+        wrap.appendChild(r);
+      });
+      content.appendChild(wrap);
+      return;
+    }
+    if(state === "beatLevel" || state === "failedLevel"){
+      const b = el("div","hero-block chimp-stats");
+      b.innerHTML = `<div class="stats-line">数字个数：<span class="val">${level + START}</span></div>
+        <div class="stats-line" style="font-size:18px;">失误：${strikes} / ${STRIKES_MAX}</div>`;
+      content.appendChild(b);
+      const b2 = el("div","hero-block");
+      const btn = el("button","btn","继续");
+      btn.onclick = newBoard; b2.appendChild(btn);
+      content.appendChild(b2);
+      return;
+    }
+    if(state === "scoreScreen"){
+      content.appendChild(scoreScreen("chimp", String(level + START), "得分", level + START, reset));
+      content.querySelector(".btn").addEventListener("click", e=>e.stopPropagation());
+    }
+  }
+
+  setState("splash");
+}
+
+/* =========================================================
+   7) Visual Memory
+   ========================================================= */
+function visualMemoryTest(ctx){
+  const { hero, content } = ctx;
+  let phase = "splash";  // splash | preflip | flipped | usertest | levelrecap | postrecap | gameover
+  let stageNum = 1, remainingLives = 3, actual = [], user = [], lastCorrect = true;
+  let timerId = null;
+
+  function blank(rows,cols){ return Array.from({length:rows},()=>Array.from({length:cols},()=>false)); }
+  function makeBoard(rows, cols, n){
+    const b = blank(rows, cols);
+    let i = 0;
+    while(i < n){
+      const x = randInt(cols), y = randInt(rows);
+      if(!b[y][x]){ b[y][x] = true; i++; }
+    }
+    return b;
+  }
+  // numFalsePositives: user marked a tile that isn't in the answer
+  // hasWonYet: every tile in the answer has been marked
+  function evaluate(){
+    let falsePos = 0, won = true;
+    for(let y=0;y<actual.length;y++) for(let x=0;x<actual[y].length;x++){
+      if(actual[y][x] !== user[y][x]){
+        if(user[y][x]) falsePos++;
+        else won = false;
+      }
+    }
+    return { falsePos, won };
+  }
+  function setPhase(p, delay){
+    phase = p; hero.className = "hero test-hero"; render();
+    if(delay) timerId = setTimeout(tick, delay);
+  }
+  function tick(){
+    if(phase === "preflip") setPhase("flipped", 1200);
+    else if(phase === "flipped") setPhase("usertest");
+    else if(phase === "levelrecap") setPhase("postrecap", 500);
+    else if(phase === "postrecap"){
+      if(evaluate().won){ stageNum++; initStage(); }
+      else {
+        remainingLives--;
+        if(remainingLives <= 0){ saveScore("memory", stageNum); setPhase("gameover"); }
+        else initStage();
+      }
+    }
+  }
+  function initStage(){
+    const side = Math.floor(Math.sqrt(9 + stageNum*3));
+    const squares = 2 + stageNum;
+    actual = makeBoard(side, side, squares);
+    user = blank(side, side);
+    setPhase("preflip", 500);
+  }
+  function reset(){ clearTimeout(timerId); stageNum = 1; remainingLives = 3; lastCorrect = true; setPhase("splash"); }
+  function onSquare(x,y){
+    if(phase !== "usertest") return;
+    if(user[y][x]) return;
+    user[y][x] = true;
+    const { falsePos, won } = evaluate();
+    if(won || falsePos >= 3){
+      lastCorrect = falsePos < 3;
+      setPhase("levelrecap", 500);
+    } else render();
+  }
+
+  // tile size follows the original: fit within 400px across the board width
+  function tileStyle(){
+    const avail = Math.min(400, window.innerWidth - 50);
+    const cols = actual[0] ? actual[0].length : 3;
+    const s = Math.floor(avail/cols - 1);
+    return `width:${s}px;height:${s}px;border-width:${s/16}px;border-radius:${s/8}px;`;
+  }
+
+  function render(){
+    content.innerHTML = "";
+    if(phase === "splash"){
+      content.innerHTML = `<div class="hero-block"><h1 class="fade-in">视觉记忆测试</h1></div>
+        <div class="hero-block fade-in-delay"><h2>记住亮起的方块。</h2></div>
+        <div class="hero-block fade-in-delay"><button class="btn" id="vmm-start">开始</button></div>`;
+      $("#vmm-start", content).onclick = initStage;
+      return;
+    }
+    if(phase === "gameover"){
+      content.appendChild(scoreScreen("memory", "第 " + stageNum + " 关", "视觉记忆", stageNum, reset));
+      content.querySelector(".btn").addEventListener("click", e=>e.stopPropagation());
+      return;
+    }
+    // lives shown already account for the strike on a failed recap
+    const shownLives = remainingLives - ((phase === "levelrecap" || phase === "postrecap") && !lastCorrect ? 1 : 0);
+    const info = el("div","hero-block");
+    info.innerHTML = `<div class="stats-line">关卡：<span class="val">${stageNum}</span></div>
+      <div class="stats-line" style="font-size:18px;">生命：${Array.from({length:3},(_,i)=>`<span style="opacity:${i<shownLives?1:.3};margin-right:4px;">❤</span>`).join("")}</div>`;
+    content.appendChild(info);
+
+    const wrap = el("div","hero-block memory-board");
+    const rows = actual.length, cols = actual[0].length;
+    const style = tileStyle();
+    // which board is being shown depends on the phase (matches the original):
+    //   flipped            -> the answer tiles
+    //   usertest/levelrecap-> the tiles the player marked
+    //   otherwise          -> empty board
+    const shown = (phase === "flipped") ? actual
+                : (phase === "usertest" || phase === "levelrecap") ? user
+                : blank(rows, cols);
+    for(let y=0;y<rows;y++){
+      const r = el("div","sq-row");
+      for(let x=0;x<cols;x++){
+        const sq = el("div","square");
+        sq.setAttribute("style", style);
+        if(shown[y][x]) sq.classList.add("sq-active");
+        if((phase === "usertest" || phase === "levelrecap") && user[y][x] && !actual[y][x]) sq.classList.add("sq-error");
+        sq.addEventListener("pointerdown", ()=>onSquare(x,y));
+        r.appendChild(sq);
+      }
+      wrap.appendChild(r);
+    }
+    content.appendChild(wrap);
+  }
+
+  currentCleanup = ()=>clearTimeout(timerId);
+  setPhase("splash");
+}
+
+/* =========================================================
+   8) Typing
+   ========================================================= */
+function typingTest(ctx){
+  const { hero, content } = ctx;
+  let phase = "splash";  // splash | play | score
+  let typed = "", startTime = null, endTime = null, tickId = null;
+
+  function wpm(){
+    if(!startTime || !endTime) return 0;
+    const mins = (endTime - startTime)/60000;
+    return mins > 0 ? (typed.length/5)/mins : 0;
+  }
+  function accuracy(){
+    if(!typed.length) return 1;
+    let right = 0;
+    for(let i=0;i<typed.length;i++) if(typed[i] === TYPING_TEXT[i]) right++;
+    return right/typed.length;
+  }
+  function setPhase(p){ phase = p; hero.className = "hero test-hero"; render(); }
+  function reset(){ typed = ""; startTime = null; endTime = null; clearInterval(tickId); setPhase("splash"); }
+
+  function render(){
+    content.innerHTML = "";
+    if(phase === "splash"){
+      content.innerHTML = `<div class="hero-block"><h1 class="fade-in">打字速度测试</h1></div>
+        <div class="hero-block fade-in-delay"><h2>你每分钟能打多少个单词？</h2>
+        <p style="font-size:15px;opacity:.8;margin-top:10px;">测试文本为英文，成绩按 WPM（每分钟单词数）计算</p>
+        <p class="mobile-note">⚠️ 本测试需要实体键盘，建议在电脑上打开</p></div>
+        <div class="hero-block fade-in-delay"><button class="btn" id="ty-start">开始</button></div>`;
+      $("#ty-start", content).onclick = ()=>{ setPhase("play"); };
+      return;
+    }
+    if(phase === "play"){
+      const b = el("div","hero-block");
+      const letters = el("div","letters notranslate");
+      letters.tabIndex = 1;
+      function paint(){
+        letters.innerHTML = TYPING_TEXT.split("").map((ch,i)=>{
+          let cls = "incomplete";
+          if(i < typed.length) cls = typed[i] === ch ? "right" : "wrong";
+          else if(i === typed.length) cls = "current incomplete";
+          return `<span class="${cls}">${esc(ch)}</span>`;
+        }).join("");
+      }
+      paint();
+      letters.addEventListener("keydown", e=>{
+        e.preventDefault();
+        if(e.key === "Backspace" || e.key === "Delete"){
+          typed = typed.slice(0,-1); paint(); return;
+        }
+        if(e.key.length === 1 && !e.metaKey && !e.altKey && !e.ctrlKey){
+          if(!startTime){
+            startTime = performance.now();
+            tickId = setInterval(()=>{ const t=$("#ty-time", content); if(t) t.textContent = fmtTime(performance.now()-startTime); }, 100);
+          }
+          typed += e.key;
+          if(typed.length >= TYPING_TEXT.length){
+            endTime = performance.now(); clearInterval(tickId);
+            saveScore("typing", Math.round(wpm()*accuracy()));
+            setPhase("score"); return;
+          }
+          paint();
+        }
+      });
+      b.appendChild(letters);
+      const t = el("div","hero-block typing-time");
+      t.id = "ty-time"; t.textContent = "开始输入即可计时。";
+      b.appendChild(t);
+      const note = el("div","hero-block mobile-note");
+      note.textContent = "⚠️ 本测试需要实体键盘，建议在电脑上打开";
+      b.appendChild(note);
+      content.appendChild(b);
+      setTimeout(()=>letters.focus(), 40);
+      return;
+    }
+    if(phase === "score"){
+      const score = Math.round(wpm()*accuracy());
+      content.appendChild(scoreScreen("typing", wpm().toFixed()+"WPM", "打字速度", score, reset));
+      content.querySelector(".btn").addEventListener("click", e=>e.stopPropagation());
+    }
+  }
+
+  currentCleanup = ()=>{ clearInterval(tickId); };
+  setPhase("splash");
+}
+
+/* =========================================================
+   boot
+   ========================================================= */
+window.addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>
